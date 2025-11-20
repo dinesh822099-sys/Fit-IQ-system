@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/generate-style-recommendations.ts';
+import '@/ai/flows/personalized-size-recommendations.ts';
+import '@/ai/flows/clothing-filter-tool.ts';
