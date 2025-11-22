@@ -53,6 +53,36 @@
       "description": "A formal blue blazer.",
       "imageUrl": "https://images.unsplash.com/photo-1758679902670-967109c0bbc0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxibHVlJTIwYmxhemVyfGVufDB8fHx8MTc2MzYxNzQzMXww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "blue blazer"
+    },
+    {
+      "id": "item9",
+      "description": "A black graphic hoodie.",
+      "imageUrl": "https://images.unsplash.com/photo-1556156504-ec0a8f81e87f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxob29kaWV8ZW58MHx8fHwxNzY0MTM0MjMzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "graphic hoodie"
+    },
+    {
+      "id": "item10",
+      "description": "A colorful pleated skirt.",
+      "imageUrl": "https://images.unsplash.com/photo-1583496661165-224ac690a735?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwbGVhdGVkJTIwc2tpcnR8ZW58MHx8fHwxNzY0MTM0MzAxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pleated skirt"
+    },
+    {
+      "id": "item11",
+      "description": "A classic blue Oxford shirt.",
+      "imageUrl": "https://images.unsplash.com/photo-1629851629975-1fe69c8e4a99?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxvZmZpY2UlMjBzaGlydHxlbnwwfHx8fDE3NjQxMzQ0MDh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "oxford shirt"
+    },
+    {
+      "id": "item12",
+      "description": "A pair of slim-fit blue jeans.",
+      "imageUrl": "https://images.unsplash.com/photo-1604176251235-a134014f1659?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzZWFtJTIwamVhbnN8ZW58MHx8fHwxNzY0MTM0NDg3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "slim-fit jeans"
+    },
+    {
+      "id": "item13",
+      "description": "A classic beige trench coat.",
+      "imageUrl": "https://images.unsplash.com/photo-1599335824559-19c636f8f5c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0cmVuY2glMjBjb2F0fGVufDB8fHx8MTc2NDEzNDU2Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "trench coat"
     }
   ]
 }
