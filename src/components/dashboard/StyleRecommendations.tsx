@@ -28,7 +28,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -40,21 +40,11 @@ import { useToast } from '@/hooks/use-toast';
 import { clothingItems } from '@/lib/data';
 import { Loader2, Wand2 } from 'lucide-react';
 
-const styles = [
-  { id: 'casual', label: 'Casual' },
-  { id: 'formal', label: 'Formal' },
-  { id: 'sporty', label: 'Sporty' },
-  { id: 'vintage', label: 'Vintage' },
-  { id: 'modern', label: 'Modern' },
-] as const;
-
 const formSchema = z.object({
   size: z.string().min(1, 'Please select a size.'),
   stylePreferences: z
-    .array(z.string())
-    .refine((value) => value.some((item) => item), {
-      message: 'You have to select at least one style preference.',
-    }),
+    .string()
+    .min(3, { message: 'Please describe your style.' }),
 });
 
 export default function StyleRecommendations() {
@@ -68,7 +58,7 @@ export default function StyleRecommendations() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       size: 'M',
-      stylePreferences: ['casual', 'modern'],
+      stylePreferences: 'casual and modern',
     },
   });
 
@@ -77,8 +67,7 @@ export default function StyleRecommendations() {
     setRecommendations(null);
     setFiltered(null);
 
-    const stylePreferences = values.stylePreferences.join(', ');
-    const { size } = values;
+    const { stylePreferences, size } = values;
     const allColors = 'red, blue, black, white, denim, multi, brown';
     const allClothingOptionsString = clothingItems.map(item => `Item: ${item.name}, Style: ${item.style}, Color: ${item.color}, Size: S, M, L`).join('\n');
 
@@ -143,52 +132,15 @@ export default function StyleRecommendations() {
               <FormField
                 control={form.control}
                 name="stylePreferences"
-                render={() => (
+                render={({ field }) => (
                   <FormItem>
-                    <div className="mb-4">
-                      <FormLabel className="text-base">
-                        Style Preferences
-                      </FormLabel>
-                      <FormDescription>
-                        Select the styles that best describe you.
+                    <FormLabel>Style Preferences</FormLabel>
+                     <FormDescription>
+                        Describe your style (e.g., "edgy and futuristic", "bohemian and chic").
                       </FormDescription>
-                    </div>
-                    {styles.map((item) => (
-                      <FormField
-                        key={item.id}
-                        control={form.control}
-                        name="stylePreferences"
-                        render={({ field }) => {
-                          return (
-                            <FormItem
-                              key={item.id}
-                              className="flex flex-row items-start space-x-3 space-y-0"
-                            >
-                              <FormControl>
-                                <Checkbox
-                                  checked={field.value?.includes(item.id)}
-                                  onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([
-                                          ...field.value,
-                                          item.id,
-                                        ])
-                                      : field.onChange(
-                                          field.value?.filter(
-                                            (value) => value !== item.id
-                                          )
-                                        );
-                                  }}
-                                />
-                              </FormControl>
-                              <FormLabel className="font-normal">
-                                {item.label}
-                              </FormLabel>
-                            </FormItem>
-                          );
-                        }}
-                      />
-                    ))}
+                    <FormControl>
+                      <Input placeholder="e.g., casual and modern" {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}

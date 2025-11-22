@@ -16,7 +16,7 @@ const StyleRecommendationInputSchema = z.object({
   stylePreferences: z
     .string()
     .describe(
-      'A comma-separated list of the user\u0027s style preferences (e.g., casual, formal, modern, vintage).'
+      'A description of the user\u0027s style preferences (e.g., casual, formal, modern, vintage).'
     ),
 });
 export type StyleRecommendationInput = z.infer<typeof StyleRecommendationInputSchema>;
@@ -25,7 +25,7 @@ const StyleRecommendationOutputSchema = z.object({
   recommendations: z
     .string()
     .describe(
-      'A list of recommended digital fashion items based on the user\u0027s size and style preferences.'
+      'A list of at least 7 recommended digital fashion items based on the user\u0027s size and style preferences.'
     ),
 });
 export type StyleRecommendationOutput = z.infer<typeof StyleRecommendationOutputSchema>;
@@ -42,12 +42,12 @@ const prompt = ai.definePrompt({
   output: {schema: StyleRecommendationOutputSchema},
   prompt: `You are a personal stylist who provides fashion advice.
 
-  Based on the user\u0027s size and style preferences, recommend digital fashion items that match their taste.
+  Based on the user\u0027s size and style preferences, recommend at least 7 digital fashion items that match their taste.
 
   Size: {{{size}}}
   Style Preferences: {{{stylePreferences}}}
 
-  Recommendations:`, // Removed triple curly braces from Recommendations Handlebar
+  Recommendations:`,
 });
 
 const generateStyleRecommendationsFlow = ai.defineFlow(
