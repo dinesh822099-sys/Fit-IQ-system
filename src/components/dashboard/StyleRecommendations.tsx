@@ -111,7 +111,7 @@ export default function StyleRecommendations() {
         <CardHeader>
           <CardTitle>Your Style Profile</CardTitle>
           <CardDescription>
-            Tell us your preferences to get AI-powered recommendations.
+            Tell us your preferences to get personalized recommendations.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -174,7 +174,7 @@ export default function StyleRecommendations() {
       <div className="md:col-span-2 space-y-8">
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Wand2 className="text-primary"/> StyleAI Recommendations</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Wand2 className="text-primary"/> Style Recommendations</CardTitle>
             <CardDescription>
               Personalized fashion advice generated just for you.
             </CardDescription>
