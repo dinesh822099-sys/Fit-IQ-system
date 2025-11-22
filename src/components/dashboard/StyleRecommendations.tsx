@@ -90,6 +90,21 @@ export default function StyleRecommendations() {
     }
   }
 
+  const renderRecommendations = (recs: string) => {
+    const points = recs.split(/(\n-|\n\*|\n\d+\.)/).filter(point => point.trim().length > 1);
+    if (points.length > 1) {
+      return (
+        <ul className="list-disc pl-5 space-y-2">
+          {points.map((point, index) => {
+            const cleanPoint = point.replace(/^-|^\*|^\d+\./, '').trim();
+            return <li key={index}>{cleanPoint}</li>;
+            })}
+        </ul>
+      );
+    }
+    return <p>{recs}</p>;
+  };
+
   return (
     <div className="grid gap-8 md:grid-cols-3">
       <Card className="md:col-span-1">
@@ -173,7 +188,7 @@ export default function StyleRecommendations() {
             )}
             {!isLoading && recommendations && (
               <div className="prose prose-sm max-w-none text-card-foreground">
-                <p>{recommendations.recommendations}</p>
+                {renderRecommendations(recommendations.recommendations)}
               </div>
             )}
              {!isLoading && !recommendations && (

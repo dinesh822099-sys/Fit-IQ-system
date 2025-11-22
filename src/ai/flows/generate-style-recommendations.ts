@@ -25,7 +25,7 @@ const StyleRecommendationOutputSchema = z.object({
   recommendations: z
     .string()
     .describe(
-      'A list of at least 7 recommended digital fashion items based on the user\u0027s size and style preferences.'
+      'A list of at least 7 recommended digital fashion items based on the user\u0027s size and style preferences, presented as a bulleted list.'
     ),
 });
 export type StyleRecommendationOutput = z.infer<typeof StyleRecommendationOutputSchema>;
@@ -42,7 +42,8 @@ const prompt = ai.definePrompt({
   output: {schema: StyleRecommendationOutputSchema},
   prompt: `You are a personal stylist who provides fashion advice.
 
-  Based on the user\u0027s size and style preferences, recommend at least 7 digital fashion items that match their taste.
+  Based on the user\u0027s size and style preferences, recommend at least 7 specific and precise digital fashion items that match their taste.
+  Present the recommendations as a bulleted or numbered list.
 
   Size: {{{size}}}
   Style Preferences: {{{stylePreferences}}}
