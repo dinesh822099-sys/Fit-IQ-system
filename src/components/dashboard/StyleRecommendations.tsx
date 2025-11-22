@@ -22,7 +22,6 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -90,8 +89,8 @@ export default function StyleRecommendations() {
     }
   }
 
-  const renderRecommendations = (recs: string) => {
-    const points = recs.split(/(\n-|\n\*|\n\d+\.)/).filter(point => point.trim().length > 1);
+  const renderList = (text: string) => {
+    const points = text.split(/(\n-|\n\*|\n\d+\.)/).filter(point => point.trim().length > 1);
     if (points.length > 1) {
       return (
         <ul className="list-disc pl-5 space-y-2">
@@ -102,7 +101,7 @@ export default function StyleRecommendations() {
         </ul>
       );
     }
-    return <p>{recs}</p>;
+    return <p>{text}</p>;
   };
 
   return (
@@ -188,7 +187,7 @@ export default function StyleRecommendations() {
             )}
             {!isLoading && recommendations && (
               <div className="prose prose-sm max-w-none text-card-foreground">
-                {renderRecommendations(recommendations.recommendations)}
+                {renderList(recommendations.recommendations)}
               </div>
             )}
              {!isLoading && !recommendations && (
@@ -214,7 +213,7 @@ export default function StyleRecommendations() {
             )}
             {!isLoading && filtered && (
               <div className="prose prose-sm max-w-none text-card-foreground">
-                <p>{filtered.filteredClothingOptions}</p>
+                {renderList(filtered.filteredClothingOptions)}
               </div>
             )}
              {!isLoading && !filtered && (

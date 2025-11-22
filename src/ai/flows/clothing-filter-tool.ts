@@ -28,7 +28,9 @@ export type ClothingFilterInput = z.infer<typeof ClothingFilterInputSchema>;
 const ClothingFilterOutputSchema = z.object({
   filteredClothingOptions: z
     .string()
-    .describe('A list of clothing options that match the specified style, color, and size preferences.'),
+    .describe(
+      'A list of clothing options that match the specified style, color, and size preferences, presented as a bulleted list.'
+    ),
 });
 export type ClothingFilterOutput = z.infer<typeof ClothingFilterOutputSchema>;
 
@@ -51,7 +53,7 @@ const prompt = ai.definePrompt({
   User Size: {{{size}}}
   Available Clothing Options: {{{clothingOptions}}}
 
-  Return a list of clothing options that match the user's style, color, and size preferences.
+  Return a bulleted list of clothing options that match the user's style, color, and size preferences.
   Ensure that the filtered clothing options meet all specified criteria.
   `,
 });
