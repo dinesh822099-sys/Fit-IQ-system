@@ -26,7 +26,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
@@ -40,9 +39,10 @@ import { Loader2, CheckCircle, BarChart } from 'lucide-react';
 
 const formSchema = z.object({
   userId: z.string().min(1, 'User ID is required.'),
-  fitiqData: z
-    .string()
-    .min(10, 'FitIQ data must be at least 10 characters long.'),
+  height: z.coerce.number().positive('Height must be a positive number.'),
+  weight: z.coerce.number().positive('Weight must be a positive number.'),
+  chest: z.coerce.number().positive('Chest measurement must be a positive number.'),
+  waist: z.coerce.number().positive('Waist measurement must be a positive number.'),
   fashionItem: z.string().min(1, 'Please select a fashion item.'),
 });
 
@@ -56,7 +56,10 @@ export default function FitIqSizer() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       userId: 'user-123',
-      fitiqData: 'Height: 180cm, Weight: 75kg, Chest: 100cm, Waist: 85cm',
+      height: 180,
+      weight: 75,
+      chest: 100,
+      waist: 85,
       fashionItem: '',
     },
   });
@@ -64,8 +67,11 @@ export default function FitIqSizer() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     setRecommendation(null);
+    const { height, weight, chest, waist, ...rest } = values;
+    const fitiqData = `Height: ${height}cm, Weight: ${weight}kg, Chest: ${chest}cm, Waist: ${waist}cm`;
+
     try {
-      const result = await getPersonalizedSizeRecommendations(values);
+      const result = await getPersonalizedSizeRecommendations({ ...rest, fitiqData });
       setRecommendation(result);
     } catch (error) {
       console.error('Error getting size recommendation:', error);
@@ -86,13 +92,13 @@ export default function FitIqSizer() {
         <CardHeader>
           <CardTitle>FitIQ Size Recommender</CardTitle>
           <CardDescription>
-            Enter your details and FitIQ data to get a personalized size
+            Enter your details and measurements to get a personalized size
             recommendation.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
                 name="userId"
@@ -133,26 +139,63 @@ export default function FitIqSizer() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="fitiqData"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>FitIQ Data</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="Enter your measurements..."
-                        className="resize-none"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormDescription>
-                      Provide your measurements for an accurate recommendation.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <FormDescription>
+                Provide your measurements for an accurate recommendation (in cm for height, chest, waist and kg for weight).
+              </FormDescription>
+               <div className="grid grid-cols-2 gap-4">
+                 <FormField
+                  control={form.control}
+                  name="height"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Height (cm)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 180" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="weight"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Weight (kg)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 75" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="chest"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Chest (cm)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 100" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="waist"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Waist (cm)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="e.g., 85" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+               </div>
               <Button type="submit" disabled={isLoading} className="w-full">
                 {isLoading && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
