@@ -58,8 +58,8 @@ export default function FitIqSizer() {
       userId: 'user-123',
       height: 180,
       weight: 75,
-      chest: 100,
-      waist: 85,
+      chest: 40,
+      waist: 34,
       fashionItem: '',
     },
   });
@@ -68,7 +68,12 @@ export default function FitIqSizer() {
     setIsLoading(true);
     setRecommendation(null);
     const { height, weight, chest, waist, ...rest } = values;
-    const fitiqData = `Height: ${height}cm, Weight: ${weight}kg, Chest: ${chest}cm, Waist: ${waist}cm`;
+    
+    // Convert inches to cm for AI
+    const chestInCm = chest * 2.54;
+    const waistInCm = waist * 2.54;
+
+    const fitiqData = `Height: ${height}cm, Weight: ${weight}kg, Chest: ${chestInCm.toFixed(2)}cm, Waist: ${waistInCm.toFixed(2)}cm`;
 
     try {
       const result = await getPersonalizedSizeRecommendations({ ...rest, fitiqData });
@@ -140,7 +145,7 @@ export default function FitIqSizer() {
                 )}
               />
               <FormDescription>
-                Provide your measurements for an accurate recommendation (in cm for height, chest, waist and kg for weight).
+                Provide your measurements for an accurate recommendation (height in cm, weight in kg, chest and waist in inches).
               </FormDescription>
                <div className="grid grid-cols-2 gap-4">
                  <FormField
@@ -174,9 +179,9 @@ export default function FitIqSizer() {
                   name="chest"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Chest (cm)</FormLabel>
+                      <FormLabel>Chest (inches)</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 100" {...field} />
+                        <Input type="number" placeholder="e.g., 40" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -187,9 +192,9 @@ export default function FitIqSizer() {
                   name="waist"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Waist (cm)</FormLabel>
+                      <FormLabel>Waist (inches)</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 85" {...field} />
+                        <Input type="number" placeholder="e.g., 34" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
