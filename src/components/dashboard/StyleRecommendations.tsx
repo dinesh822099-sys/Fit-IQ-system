@@ -279,8 +279,19 @@ export default function StyleRecommendations() {
               </div>
             )}
             {!isLoading && colorSuggestions && (
-              <div className="prose prose-sm max-w-none text-card-foreground">
-                {renderList(colorSuggestions.suggestions)}
+              <div className="space-y-4 w-full">
+                {colorSuggestions.suggestions.map((suggestion, index) => (
+                  <div key={index} className="space-y-2">
+                    <p className="font-semibold text-sm">{suggestion.vibe}</p>
+                    <div className="flex items-center gap-2">
+                      {suggestion.colors.map((color) => (
+                        <div key={color.hex} className="flex items-center gap-2" title={`${color.name} (${color.hex})`}>
+                          <div className="h-8 w-8 rounded-full border" style={{ backgroundColor: color.hex }} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
              {!isLoading && !colorSuggestions && (

@@ -20,12 +20,18 @@ export type ColorComboSuggestionsInput = z.infer<
   typeof ColorComboSuggestionsInputSchema
 >;
 
+const ColorSuggestionSchema = z.object({
+  vibe: z.string().describe('The vibe or style created by the color combination.'),
+  colors: z.array(z.object({
+    name: z.string().describe('The name of the color.'),
+    hex: z.string().describe('The hex code for the color, e.g., #FFFFFF.'),
+  })).describe('An array of colors in the combination.'),
+});
+
 const ColorComboSuggestionsOutputSchema = z.object({
-  suggestions: z
-    .string()
-    .describe(
-      'A list of color combination suggestions for the fashion item, presented as a bulleted list.'
-    ),
+  suggestions: z.array(ColorSuggestionSchema).describe(
+    'A list of color combination suggestions for the fashion item.'
+  ),
 });
 export type ColorComboSuggestionsOutput = z.infer<
   typeof ColorComboSuggestionsOutputSchema
@@ -43,12 +49,12 @@ const prompt = ai.definePrompt({
   output: {schema: ColorComboSuggestionsOutputSchema},
   prompt: `You are a fashion expert specializing in color theory.
 
-  Based on the fashion item provided, suggest at least 5 compelling color combinations. For each suggestion, briefly explain the vibe it creates.
-  Present the recommendations as a bulleted list.
+  Based on the fashion item provided, suggest at least 5 compelling color combinations. For each suggestion, provide the hex codes for the colors and briefly explain the vibe it creates.
 
   Fashion Item: {{{fashionItem}}}
 
-  Color Combination Suggestions:`,
+  Return the output in the specified JSON format.
+  `,
 });
 
 const generateColorComboSuggestionsFlow = ai.defineFlow(
