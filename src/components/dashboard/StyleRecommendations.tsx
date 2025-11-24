@@ -11,6 +11,10 @@ import {
   filterClothingOptions,
   ClothingFilterOutput,
 } from '@/ai/flows/clothing-filter-tool';
+import {
+  generateColorComboSuggestions,
+  ColorComboSuggestionsOutput,
+} from '@/ai/flows/generate-color-combo-suggestions';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -38,13 +42,14 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { clothingItems } from '@/lib/data';
-import { Loader2, Wand2 } from 'lucide-react';
+import { Loader2, Wand2, Palette } from 'lucide-react';
 
 const formSchema = z.object({
   size: z.string().min(1, 'Please select a size.'),
   stylePreferences: z
     .string()
     .min(3, { message: 'Please describe your style.' }),
+  fashionItem: z.string().min(1, 'Please select an item for color suggestions.'),
 });
 
 export default function StyleRecommendations() {
@@ -52,6 +57,7 @@ export default function StyleRecommendations() {
   const [recommendations, setRecommendations] =
     useState<StyleRecommendationOutput | null>(null);
   const [filtered, setFiltered] = useState<ClothingFilterOutput | null>(null);
+  const [colorSuggestions, setColorSuggestions] = useState<ColorComboSuggestionsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -59,6 +65,7 @@ export default function StyleRecommendations() {
     defaultValues: {
       size: 'M',
       stylePreferences: 'casual and modern',
+      fashionItem: 'Denim Jacket'
     },
   });
 
@@ -66,18 +73,21 @@ export default function StyleRecommendations() {
     setIsLoading(true);
     setRecommendations(null);
     setFiltered(null);
+    setColorSuggestions(null);
 
-    const { stylePreferences, size } = values;
+    const { stylePreferences, size, fashionItem } = values;
     const allColors = 'red, blue, black, white, denim, multi, brown';
     const allClothingOptionsString = clothingItems.map(item => `Item: ${item.name}, Style: ${item.style}, Color: ${item.color}, Size: S, M, L`).join('\n');
 
     try {
-      const [recs, filteredOptions] = await Promise.all([
+      const [recs, filteredOptions, colorRecs] = await Promise.all([
         generateStyleRecommendations({ stylePreferences, size }),
         filterClothingOptions({ stylePreferences, size, colorPreferences: allColors, clothingOptions: allClothingOptionsString }),
+        generateColorComboSuggestions({ fashionItem }),
       ]);
       setRecommendations(recs);
       setFiltered(filteredOptions);
+      setColorSuggestions(colorRecs);
     } catch (error) {
       console.error('Error getting recommendations:', error);
       toast({
@@ -160,6 +170,36 @@ export default function StyleRecommendations() {
                   </FormItem>
                 )}
               />
+               <FormField
+                control={form.control}
+                name="fashionItem"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Item for Color Suggestions</FormLabel>
+                     <FormDescription>
+                        Pick an item to see color combo ideas.
+                      </FormDescription>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select an item" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {clothingItems.map((item) => (
+                          <SelectItem key={item.id} value={item.name}>
+                            {item.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <Button type="submit" disabled={isLoading} className="w-full">
                 {isLoading && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -220,6 +260,32 @@ export default function StyleRecommendations() {
              {!isLoading && !filtered && (
               <div className="text-center text-muted-foreground">
                 <p>Filtered items from our collection will show up here.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+         <Card className="flex flex-col">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><Palette className="text-primary"/> Color Combination Suggestions</CardTitle>
+            <CardDescription>
+              AI-powered color pairing ideas for your selected item.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex-grow flex items-center justify-center">
+             {isLoading && (
+              <div className="flex flex-col items-center gap-4 text-muted-foreground">
+                <Loader2 className="h-10 w-10 animate-spin text-primary" />
+                <p>Generating color ideas...</p>
+              </div>
+            )}
+            {!isLoading && colorSuggestions && (
+              <div className="prose prose-sm max-w-none text-card-foreground">
+                {renderList(colorSuggestions.suggestions)}
+              </div>
+            )}
+             {!isLoading && !colorSuggestions && (
+              <div className="text-center text-muted-foreground">
+                <p>Color combination ideas will appear here.</p>
               </div>
             )}
           </CardContent>
