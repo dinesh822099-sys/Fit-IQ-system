@@ -5,7 +5,7 @@
  *
  * - generateColorComboSuggestions - A function that returns color combination suggestions.
  * - ColorComboSuggestionsInput - The input type for the generateColorComboSuggestions function.
- * - ColorComboSuggestionsOutput - The return type for the generateColorComboSuggestions function.
+ * - ColorComboSuggestionsOutput - The return type for the generateColorCcmboSuggestions function.
  */
 
 import {ai} from '@/ai/genkit';
@@ -49,7 +49,7 @@ const prompt = ai.definePrompt({
   output: {schema: ColorComboSuggestionsOutputSchema},
   prompt: `You are a fashion expert specializing in color theory.
 
-  Based on the fashion item provided, suggest at least 5 compelling color combinations. For each suggestion, provide the hex codes for the colors and briefly explain the vibe it creates.
+  Based on the fashion item provided, suggest at least 3 compelling color combinations. For each suggestion, provide the hex codes for the colors and briefly explain the vibe it creates.
 
   Fashion Item: {{{fashionItem}}}
 

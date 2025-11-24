@@ -43,21 +43,27 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { clothingItems } from '@/lib/data';
 import { Loader2, Wand2, Palette } from 'lucide-react';
+import { Separator } from '../ui/separator';
 
 const formSchema = z.object({
   size: z.string().min(1, 'Please select a size.'),
   stylePreferences: z
     .string()
     .min(3, { message: 'Please describe your style.' }),
-  fashionItem: z.string().min(1, 'Please select an item for color suggestions.'),
+  topFashionItem: z.string().min(1, 'Please select a top-wear item.'),
+  bottomFashionItem: z.string().min(1, 'Please select a bottom-wear item.'),
 });
+
+const topWearItems = clothingItems.filter(item => ['Tops', 'Outerwear', 'Dresses'].includes(item.category));
+const bottomWearItems = clothingItems.filter(item => item.category === 'Bottoms');
 
 export default function StyleRecommendations() {
   const { toast } = useToast();
   const [recommendations, setRecommendations] =
     useState<StyleRecommendationOutput | null>(null);
   const [filtered, setFiltered] = useState<ClothingFilterOutput | null>(null);
-  const [colorSuggestions, setColorSuggestions] = useState<ColorComboSuggestionsOutput | null>(null);
+  const [topColorSuggestions, setTopColorSuggestions] = useState<ColorComboSuggestionsOutput | null>(null);
+  const [bottomColorSuggestions, setBottomColorSuggestions] = useState<ColorComboSuggestionsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -65,7 +71,8 @@ export default function StyleRecommendations() {
     defaultValues: {
       size: 'M',
       stylePreferences: 'casual and modern',
-      fashionItem: 'Denim Jacket'
+      topFashionItem: 'Denim Jacket',
+      bottomFashionItem: 'Elegant Trousers',
     },
   });
 
@@ -73,21 +80,24 @@ export default function StyleRecommendations() {
     setIsLoading(true);
     setRecommendations(null);
     setFiltered(null);
-    setColorSuggestions(null);
+    setTopColorSuggestions(null);
+    setBottomColorSuggestions(null);
 
-    const { stylePreferences, size, fashionItem } = values;
+    const { stylePreferences, size, topFashionItem, bottomFashionItem } = values;
     const allColors = 'red, blue, black, white, denim, multi, brown';
     const allClothingOptionsString = clothingItems.map(item => `Item: ${item.name}, Style: ${item.style}, Color: ${item.color}, Size: S, M, L`).join('\n');
 
     try {
-      const [recs, filteredOptions, colorRecs] = await Promise.all([
+      const [recs, filteredOptions, topColorRecs, bottomColorRecs] = await Promise.all([
         generateStyleRecommendations({ stylePreferences, size }),
         filterClothingOptions({ stylePreferences, size, colorPreferences: allColors, clothingOptions: allClothingOptionsString }),
-        generateColorComboSuggestions({ fashionItem }),
+        generateColorComboSuggestions({ fashionItem: topFashionItem }),
+        generateColorComboSuggestions({ fashionItem: bottomFashionItem }),
       ]);
       setRecommendations(recs);
       setFiltered(filteredOptions);
-      setColorSuggestions(colorRecs);
+      setTopColorSuggestions(topColorRecs);
+      setBottomColorSuggestions(bottomColorRecs);
     } catch (error) {
       console.error('Error getting recommendations:', error);
       toast({
@@ -172,12 +182,12 @@ export default function StyleRecommendations() {
               />
                <FormField
                 control={form.control}
-                name="fashionItem"
+                name="topFashionItem"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Item for Color Suggestions</FormLabel>
+                    <FormLabel>Top Wear for Color Suggestions</FormLabel>
                      <FormDescription>
-                        Pick an item to see color combo ideas.
+                        Pick a top to see color combo ideas.
                       </FormDescription>
                     <Select
                       onValueChange={field.onChange}
@@ -189,7 +199,37 @@ export default function StyleRecommendations() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {clothingItems.map((item) => (
+                        {topWearItems.map((item) => (
+                          <SelectItem key={item.id} value={item.name}>
+                            {item.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="bottomFashionItem"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Bottom Wear for Color Suggestions</FormLabel>
+                     <FormDescription>
+                        Pick a bottom to see color combo ideas.
+                      </FormDescription>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select an item" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {bottomWearItems.map((item) => (
                           <SelectItem key={item.id} value={item.name}>
                             {item.name}
                           </SelectItem>
@@ -268,19 +308,20 @@ export default function StyleRecommendations() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Palette className="text-primary"/> Color Combination Suggestions</CardTitle>
             <CardDescription>
-              AI-powered color pairing ideas for your selected item.
+              AI-powered color pairing ideas for your selected items.
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex-grow flex items-center justify-center">
+          <CardContent className="flex-grow flex flex-col items-center justify-center pt-6">
              {isLoading && (
               <div className="flex flex-col items-center gap-4 text-muted-foreground">
                 <Loader2 className="h-10 w-10 animate-spin text-primary" />
                 <p>Generating color ideas...</p>
               </div>
             )}
-            {!isLoading && colorSuggestions && (
+            {!isLoading && topColorSuggestions && (
               <div className="space-y-4 w-full">
-                {colorSuggestions.suggestions.map((suggestion, index) => (
+                <h4 className="font-semibold text-center">For {form.getValues('topFashionItem')}</h4>
+                {topColorSuggestions.suggestions.map((suggestion, index) => (
                   <div key={index} className="space-y-2">
                     <p className="font-semibold text-sm">{suggestion.vibe}</p>
                     <div className="flex items-center gap-2">
@@ -294,7 +335,27 @@ export default function StyleRecommendations() {
                 ))}
               </div>
             )}
-             {!isLoading && !colorSuggestions && (
+            {!isLoading && bottomColorSuggestions && (
+              <>
+                <Separator className="my-6" />
+                <div className="space-y-4 w-full">
+                  <h4 className="font-semibold text-center">For {form.getValues('bottomFashionItem')}</h4>
+                  {bottomColorSuggestions.suggestions.map((suggestion, index) => (
+                    <div key={index} className="space-y-2">
+                      <p className="font-semibold text-sm">{suggestion.vibe}</p>
+                      <div className="flex items-center gap-2">
+                        {suggestion.colors.map((color) => (
+                          <div key={color.hex} className="flex items-center gap-2" title={`${color.name} (${color.hex})`}>
+                            <div className="h-8 w-8 rounded-full border" style={{ backgroundColor: color.hex }} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+             {!isLoading && !topColorSuggestions && !bottomColorSuggestions && (
               <div className="text-center text-muted-foreground">
                 <p>Color combination ideas will appear here.</p>
               </div>
