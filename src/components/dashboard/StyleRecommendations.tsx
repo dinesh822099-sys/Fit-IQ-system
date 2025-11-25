@@ -325,8 +325,8 @@ export default function StyleRecommendations() {
                   <div key={index} className="space-y-2">
                     <p className="font-semibold text-sm">{suggestion.vibe}</p>
                     <div className="flex items-center gap-2">
-                      {suggestion.colors.map((color) => (
-                        <div key={color.hex} className="flex items-center gap-2" title={`${color.name} (${color.hex})`}>
+                      {suggestion.colors.map((color, colorIndex) => (
+                        <div key={`${color.hex}-${colorIndex}`} className="flex items-center gap-2" title={`${color.name} (${color.hex})`}>
                           <div className="h-8 w-8 rounded-full border" style={{ backgroundColor: color.hex }} />
                         </div>
                       ))}
@@ -344,8 +344,8 @@ export default function StyleRecommendations() {
                     <div key={index} className="space-y-2">
                       <p className="font-semibold text-sm">{suggestion.vibe}</p>
                       <div className="flex items-center gap-2">
-                        {suggestion.colors.map((color) => (
-                          <div key={color.hex} className="flex items-center gap-2" title={`${color.name} (${color.hex})`}>
+                        {suggestion.colors.map((color, colorIndex) => (
+                          <div key={`${color.hex}-${colorIndex}`} className="flex items-center gap-2" title={`${color.name} (${color.hex})`}>
                             <div className="h-8 w-8 rounded-full border" style={{ backgroundColor: color.hex }} />
                           </div>
                         ))}
