@@ -37,7 +37,7 @@ const generateClothingItemFlow = ai.defineFlow(
   },
   async ({ description }) => {
     const { media } = await ai.generate({
-      model: 'googleai/gemini-pro-vision',
+      model: 'googleai/imagen-4.0-fast-generate-001',
       prompt: `Generate a photorealistic image of a single clothing item on a transparent background. The item should be: ${description}. The image should be cropped to the item and have no background.`,
     });
 

@@ -93,6 +93,9 @@ export default function VirtualTryOn() {
     setSelectedItem(null);
     try {
         const result = await generateClothingItem({ description: customItemDescription });
+        if (!result || !result.imageDataUri) {
+          throw new Error('AI failed to generate an image. Please try a different description.');
+        }
         setSelectedItem({
             id: 'custom-' + Date.now(),
             name: customItemDescription,
