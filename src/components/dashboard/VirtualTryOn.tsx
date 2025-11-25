@@ -1,7 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
-import { Share2, Wand2, Loader2 } from 'lucide-react';
+import { Share2, Wand2, Loader2, Camera } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -12,12 +12,12 @@ import {
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { clothingItems } from '@/lib/data';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import type { ClothingItem } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { generateClothingItem } from '@/ai/flows/generate-clothing-item';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type TryOnItem = {
   id: string;
@@ -32,9 +32,46 @@ type TryOnItem = {
 export default function VirtualTryOn() {
   const { toast } = useToast();
   const [selectedItem, setSelectedItem] = useState<TryOnItem | null>(null);
-  const modelImage = PlaceHolderImages.find((img) => img.id === 'model');
   const [customItemDescription, setCustomItemDescription] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.error('Camera API not supported');
+        setHasCameraPermission(false);
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this feature.',
+        });
+      }
+    };
+
+    getCameraPermission();
+
+    return () => {
+      if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+      }
+    }
+  }, [toast]);
+
 
   const handleShare = () => {
     toast({
@@ -68,12 +105,12 @@ export default function VirtualTryOn() {
                       customItemDescription.toLowerCase().includes('shirt') || customItemDescription.toLowerCase().includes('top') ? 'Tops' :
                       customItemDescription.toLowerCase().includes('dress') ? 'Dresses' : 'Bottoms'
         });
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error generating item:', error);
         toast({
             variant: 'destructive',
             title: 'Generation Failed',
-            description: 'Could not generate the clothing item. Please try again.',
+            description: error.message || 'Could not generate the clothing item. Please try again.',
         });
     } finally {
         setIsGenerating(false);
@@ -85,7 +122,7 @@ export default function VirtualTryOn() {
       <CardHeader>
         <CardTitle>Virtual Try-On</CardTitle>
         <CardDescription>
-          Select an item to see how it looks, or generate your own with AI.
+          Select an item to see how it looks, or generate your own with AI. Use your camera for a live preview.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -108,7 +145,7 @@ export default function VirtualTryOn() {
             </div>
             <div>
                 <h3 className="mb-4 text-lg font-semibold">Available Items</h3>
-                <ScrollArea className="h-[500px] rounded-md border p-4">
+                <ScrollArea className="h-[465px] rounded-md border p-4">
                   <div className="grid grid-cols-2 gap-4">
                     {clothingItems.map((item) => (
                       <button
@@ -138,18 +175,27 @@ export default function VirtualTryOn() {
           </div>
           <div className="md:col-span-2">
              <div className="relative aspect-[2/3] w-full max-w-lg mx-auto rounded-lg overflow-hidden bg-muted/50 border">
-              {modelImage && (
-                <Image
-                  src={modelImage.imageUrl}
-                  alt={modelImage.description}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  data-ai-hint={modelImage.imageHint}
-                  className="object-cover"
-                />
+              <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
+              {hasCameraPermission === false && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/90 p-4 text-center">
+                    <Camera className="h-12 w-12 text-muted-foreground mb-4" />
+                    <Alert variant="destructive">
+                        <AlertTitle>Camera Access Required</AlertTitle>
+                        <AlertDescription>
+                        Please allow camera access in your browser to use the Virtual Try-On feature.
+                        </AlertDescription>
+                    </Alert>
+                </div>
               )}
+               {hasCameraPermission === null && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/90">
+                    <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                    <p className="mt-4 text-muted-foreground">Starting camera...</p>
+                </div>
+               )}
+              
               {selectedItem && (
-                 <div className="absolute inset-0 flex items-center justify-center">
+                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <Image
                         src={selectedItem.image.imageUrl}
                         alt={selectedItem.name}
@@ -174,9 +220,9 @@ export default function VirtualTryOn() {
                     <p className="mt-4 text-muted-foreground">Generating your item...</p>
                 </div>
                )}
-               {!selectedItem && !isGenerating && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <p className="text-muted-foreground">Select an item or generate one</p>
+               {!selectedItem && !isGenerating && hasCameraPermission && (
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <p className="text-white bg-black/50 px-4 py-2 rounded-md">Select an item or generate one</p>
                 </div>
                )}
             </div>

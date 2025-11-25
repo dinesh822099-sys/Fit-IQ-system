@@ -41,11 +41,10 @@ const generateClothingItemFlow = ai.defineFlow(
       prompt: `Generate a photorealistic image of a single clothing item on a transparent background. The item should be: ${description}. The image should be cropped to the item and have no background.`,
     });
 
-    const imageDataUri = media.url;
-    if (!imageDataUri) {
-      throw new Error('Image generation failed.');
+    if (!media || !media.url) {
+      throw new Error('Image generation failed to produce an image.');
     }
     
-    return { imageDataUri };
+    return { imageDataUri: media.url };
   }
 );
