@@ -54,7 +54,7 @@ const prompt = ai.definePrompt({
   output: {schema: OutfitColorSuggestionsOutputSchema},
   prompt: `You are a fashion expert specializing in color theory.
 
-  Based on the outfit provided (top and bottom wear), suggest at least 3 compelling color combinations that harmonize the two items. For each suggestion, provide the hex codes for the colors and briefly explain the vibe it creates.
+  Based on the outfit provided (top and bottom wear), suggest at least 3 compelling color palettes that create a harmonious and stylish look by combining the two items. For each suggestion, provide the hex codes for the colors and briefly explain the vibe it creates.
 
   Top Wear: {{{topWearItem}}}
   Bottom Wear: {{{bottomWearItem}}}
