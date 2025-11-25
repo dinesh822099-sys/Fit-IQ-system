@@ -12,9 +12,9 @@ import {
   ClothingFilterOutput,
 } from '@/ai/flows/clothing-filter-tool';
 import {
-  generateColorComboSuggestions,
-  ColorComboSuggestionsOutput,
-} from '@/ai/flows/generate-color-combo-suggestions';
+  generateOutfitColorSuggestions,
+  OutfitColorSuggestionsOutput,
+} from '@/ai/flows/generate-outfit-color-suggestions';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -62,8 +62,7 @@ export default function StyleRecommendations() {
   const [recommendations, setRecommendations] =
     useState<StyleRecommendationOutput | null>(null);
   const [filtered, setFiltered] = useState<ClothingFilterOutput | null>(null);
-  const [topColorSuggestions, setTopColorSuggestions] = useState<ColorComboSuggestionsOutput | null>(null);
-  const [bottomColorSuggestions, setBottomColorSuggestions] = useState<ColorComboSuggestionsOutput | null>(null);
+  const [outfitColorSuggestions, setOutfitColorSuggestions] = useState<OutfitColorSuggestionsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -80,24 +79,22 @@ export default function StyleRecommendations() {
     setIsLoading(true);
     setRecommendations(null);
     setFiltered(null);
-    setTopColorSuggestions(null);
-    setBottomColorSuggestions(null);
+    setOutfitColorSuggestions(null);
 
     const { stylePreferences, size, topFashionItem, bottomFashionItem } = values;
     const allColors = 'red, blue, black, white, denim, multi, brown';
     const allClothingOptionsString = clothingItems.map(item => `Item: ${item.name}, Style: ${item.style}, Color: ${item.color}, Size: S, M, L`).join('\n');
 
     try {
-      const [recs, filteredOptions, topColorRecs, bottomColorRecs] = await Promise.all([
+      const [recs, filteredOptions, outfitColorRecs] = await Promise.all([
         generateStyleRecommendations({ stylePreferences, size }),
         filterClothingOptions({ stylePreferences, size, colorPreferences: allColors, clothingOptions: allClothingOptionsString }),
-        generateColorComboSuggestions({ fashionItem: topFashionItem }),
-        generateColorComboSuggestions({ fashionItem: bottomFashionItem }),
+        generateOutfitColorSuggestions({ topWearItem: topFashionItem, bottomWearItem: bottomFashionItem }),
       ]);
       setRecommendations(recs);
       setFiltered(filteredOptions);
-      setTopColorSuggestions(topColorRecs);
-      setBottomColorSuggestions(bottomColorRecs);
+      setOutfitColorSuggestions(outfitColorRecs);
+
     } catch (error) {
       console.error('Error getting recommendations:', error);
       toast({
@@ -306,9 +303,9 @@ export default function StyleRecommendations() {
         </Card>
          <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Palette className="text-primary"/> Color Combination Suggestions</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Palette className="text-primary"/> Outfit Color Palettes</CardTitle>
             <CardDescription>
-              AI-powered color pairing ideas for your selected items.
+              AI-powered color pairing ideas for your selected outfit.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-grow flex flex-col items-center justify-center pt-6">
@@ -318,10 +315,10 @@ export default function StyleRecommendations() {
                 <p>Generating color ideas...</p>
               </div>
             )}
-            {!isLoading && topColorSuggestions && (
-              <div className="space-y-4 w-full">
-                <h4 className="font-semibold text-center">For {form.getValues('topFashionItem')}</h4>
-                {topColorSuggestions.suggestions.map((suggestion, index) => (
+            {!isLoading && outfitColorSuggestions && (
+              <div className="space-y-6 w-full">
+                 <h4 className="font-semibold text-center">For {form.getValues('topFashionItem')} & {form.getValues('bottomFashionItem')}</h4>
+                {outfitColorSuggestions.suggestions.map((suggestion, index) => (
                   <div key={index} className="space-y-2">
                     <p className="font-semibold text-sm">{suggestion.vibe}</p>
                     <div className="flex items-center gap-2">
@@ -335,29 +332,9 @@ export default function StyleRecommendations() {
                 ))}
               </div>
             )}
-            {!isLoading && bottomColorSuggestions && (
-              <>
-                <Separator className="my-6" />
-                <div className="space-y-4 w-full">
-                  <h4 className="font-semibold text-center">For {form.getValues('bottomFashionItem')}</h4>
-                  {bottomColorSuggestions.suggestions.map((suggestion, index) => (
-                    <div key={index} className="space-y-2">
-                      <p className="font-semibold text-sm">{suggestion.vibe}</p>
-                      <div className="flex items-center gap-2">
-                        {suggestion.colors.map((color, colorIndex) => (
-                          <div key={`${color.hex}-${colorIndex}`} className="flex items-center gap-2" title={`${color.name} (${color.hex})`}>
-                            <div className="h-8 w-8 rounded-full border" style={{ backgroundColor: color.hex }} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-             {!isLoading && !topColorSuggestions && !bottomColorSuggestions && (
+             {!isLoading && !outfitColorSuggestions && (
               <div className="text-center text-muted-foreground">
-                <p>Color combination ideas will appear here.</p>
+                <p>Outfit color combination ideas will appear here.</p>
               </div>
             )}
           </CardContent>
