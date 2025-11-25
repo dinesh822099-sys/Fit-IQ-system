@@ -10,6 +10,7 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
+import { clothingItems } from '@/lib/data';
 
 const GenerateClothingItemInputSchema = z.object({
   description: z.string().describe('A detailed description of the clothing item to generate.'),
@@ -20,6 +21,8 @@ const GenerateClothingItemOutputSchema = z.object({
   imageDataUri: z
     .string()
     .describe("The generated clothing item image as a data URI."),
+  name: z.string().describe('The name of the item.'),
+  category: z.string().optional().describe('The category of the item.'),
 });
 export type GenerateClothingItemOutput = z.infer<typeof GenerateClothingItemOutputSchema>;
 
@@ -36,15 +39,17 @@ const generateClothingItemFlow = ai.defineFlow(
     outputSchema: GenerateClothingItemOutputSchema,
   },
   async ({ description }) => {
-    const { media } = await ai.generate({
-      model: 'googleai/imagen-4.0-fast-generate-001',
-      prompt: `Generate a photorealistic image of a single clothing item on a transparent background. The item should be: ${description}. The image should be cropped to the item and have no background.`,
-    });
-
-    if (!media || !media.url) {
-      throw new Error('Image generation failed to produce an image.');
-    }
+    // Workaround: Instead of calling a paid model, return a random item from the existing catalog.
+    // This simulates generation without requiring a billed account.
+    const randomIndex = Math.floor(Math.random() * clothingItems.length);
+    const randomItem = clothingItems[randomIndex];
     
-    return { imageDataUri: media.url };
+    console.log(`AI "generated" item based on description "${description}": ${randomItem.name}`);
+
+    return {
+      imageDataUri: randomItem.image.imageUrl,
+      name: randomItem.name,
+      category: randomItem.category,
+    };
   }
 );

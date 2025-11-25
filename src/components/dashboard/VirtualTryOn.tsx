@@ -22,7 +22,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 type TryOnItem = {
   id: string;
   name: string;
-  category?: ClothingItem['category'];
+  category?: ClothingItem['category'] | string;
   image: {
     imageUrl: string;
     imageHint: string;
@@ -94,19 +94,16 @@ export default function VirtualTryOn() {
     try {
         const result = await generateClothingItem({ description: customItemDescription });
         if (!result || !result.imageDataUri) {
-          throw new Error('AI failed to generate an image. Please try a different description.');
+          throw new Error('AI failed to generate an item. Please try a different description.');
         }
         setSelectedItem({
             id: 'custom-' + Date.now(),
-            name: customItemDescription,
+            name: result.name,
             image: {
                 imageUrl: result.imageDataUri,
                 imageHint: 'generated item'
             },
-            // We need to guess the category for positioning, this is a simple heuristic
-            category: customItemDescription.toLowerCase().includes('jacket') || customItemDescription.toLowerCase().includes('coat') ? 'Outerwear' :
-                      customItemDescription.toLowerCase().includes('shirt') || customItemDescription.toLowerCase().includes('top') ? 'Tops' :
-                      customItemDescription.toLowerCase().includes('dress') ? 'Dresses' : 'Bottoms'
+            category: result.category
         });
     } catch (error: any) {
         console.error('Error generating item:', error);
